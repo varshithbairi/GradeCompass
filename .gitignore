@@ -1,0 +1,25 @@
+# Dependencies (only needed for development)
+node_modules/
+
+# Packaged extension builds
+*.zip
+*.crx
+*.pem
+
+# Exported reports (may contain grades)
+academic-summary-*.html
+*.pdf
+
+# Editor / tool folders
+.claude/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
