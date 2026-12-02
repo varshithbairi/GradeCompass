@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Grade Compass</title><link rel="stylesheet" href="popup.css"></head><body>
+<header class="top">
+  <img src="../../assets/icons/icon-48.png" alt="" width="32" height="32">
+  <div><h1>Grade Compass</h1><p id="version">for IITH Pulse</p></div>
+</header>
+
+<main class="body">
+  <button id="read" class="primary big">Get grades</button>
+  <ol class="steps" id="steps">
+    <li>Open <b>Course Info</b> on Pulse</li>
+    <li>Switch to <b>List</b> view, clear filters</li>
+    <li>Expand every semester</li>
+  </ol>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <ul id="warnings" class="warnings" hidden></ul>
+
+  <div id="results" hidden>
+    <div class="profile">
+      <div class="who"><strong id="name"></strong><span id="roll"></span></div>
+      <div class="counts" id="counts"></div>
+    </div>
+
+    <section class="block">
+      <div class="block-head"><h2>Semesters</h2><span><button type="button" id="all" class="link">All</button> · <button type="button" id="none" class="link">None</button></span></div>
+      <div id="terms" class="chips"></div>
+      <p id="term-count" class="hint"></p>
+    </section>
+
+    <section class="block" id="substitutes-block" hidden>
+      <h2>Failed electives</h2>
+      <p class="hint">Never retaken under the same code. Tick one only if you cleared it with a different course; it is then left out of CGPA.</p>
+      <div id="substitutes"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="bottom">
+  <div class="buttons">
+    <button id="open" class="primary" disabled>Open report</button>
+    <button id="save" class="secondary" disabled>Save HTML</button>
+  </div>
+  <p class="legal">Runs on your device · unofficial estimate</p>
+</footer>
+<script type="module" src="popup.js"></script>
+</body></html>

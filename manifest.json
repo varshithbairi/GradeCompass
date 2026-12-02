@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Grade Compass for IITH Pulse",
+  "short_name": "Grade Compass",
+  "version": "1.0.0",
+  "description": "Turn your IITH Pulse Course Info into a clean academic summary with SGPA/CGPA, grade estimates, a target planner and a conversion simulator.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Grade Compass",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Academic summary</title>
+<style>
+:root{--text:#111827;--sub:#4b5563;--faint:#6b7280;--rule:#e5e9f0;--rule-2:#cbd3de;--panel:#f6f8fb;--head:#e8eef6;--navy:#1f3a5f;--navy-tint:#c3d3e8;--est:#2f63a3;--est-tint:#e9f1fb;--orange:#d9601c;--good:#17703f;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf2;color:var(--text);font:13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:880px;margin:24px auto 48px;padding:44px 48px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+main > section{margin-top:34px}
+h1{margin:0;font-size:24px;line-height:1.2;color:var(--navy);letter-spacing:-.01em}
+h2{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.07em}
+main > section > h2{padding-bottom:7px;border-bottom:1px solid var(--rule-2)}
+h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--text)}
+p{margin:6px 0;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{background:var(--head);color:var(--navy);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--navy)}
+tbody tr:nth-child(even) td{background:#fafbfd}
+
+/* Cover */
+.cover{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding-bottom:20px;border-bottom:3px solid var(--navy)}
+.cover .lede{margin:5px 0 0;font-size:12.5px;color:var(--sub)}
+.cover .stamp{align-self:start;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);border:1.5px solid var(--orange);border-radius:4px;padding:3px 8px}
+.facts{grid-column:1 / -1;display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:16px;margin:18px 0 0}
+.facts div{overflow-wrap:anywhere}
+.facts dt{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.facts dd{margin:3px 0 0;font-size:15px;font-weight:700;color:var(--text)}
+
+/* Summary */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{padding:14px 16px;border:1px solid var(--rule-2);border-radius:10px;background:#fff}
+.tile span{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.tile strong{display:block;margin:4px 0 2px;font-size:24px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
+.tile small{display:block;font-size:11.5px;color:var(--sub)}
+.tile-lead{background:var(--navy);border-color:var(--navy)}
+.tile-lead span,.tile-lead small{color:#c9d6e8}
+.tile-lead strong{font-size:32px;color:#fff}
+.tile-est{background:var(--est-tint);border-color:#b9cfea}
+.tile-est strong{font-size:32px;color:var(--est)}
+.chart{margin:22px 0 0;padding:14px 16px 8px;border:1px solid var(--rule);border-radius:10px}
+.chart figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-size:11.5px;color:var(--sub)}
+.chart figcaption strong{font-size:13px;color:var(--text)}
+.chart svg{display:block;width:100%;height:auto}
+.ch-grid{stroke:#e5e9f0;stroke-width:1}.ch-axis{font-size:9.5px;fill:#4b5563}.ch-value{font-size:9.5px;font-weight:700;fill:#111827}
+.ch-bar{fill:var(--navy-tint)}.ch-bar-est{fill:var(--est-tint);stroke:#7fa3cf;stroke-dasharray:3 2}
+.ch-line{fill:none;stroke:var(--navy);stroke-width:2.2}.ch-dot{fill:#fff;stroke:var(--navy);stroke-width:2.2}
+.lg{display:inline-block;width:10px;height:10px;margin:0 5px 0 14px;border-radius:2px;vertical-align:-1px}
+.lg-bar{background:var(--navy-tint)}.lg-line{height:2.5px;vertical-align:3px;background:var(--navy)}.lg-est{background:var(--est-tint);outline:1px dashed #7fa3cf}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:28px;margin-top:24px}
+table.compact th,table.compact td{padding:6px 10px}
+.numeric-right td:nth-child(n+2),.numeric-right th:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.numeric-right small{color:var(--faint)}
+.numeric-right .total td{font-weight:700;background:var(--panel);border-top:2px solid var(--rule-2);border-bottom:0}
+.bars tbody tr td,.bars tbody tr th{background:none}
+.bars th{width:44px;font-weight:700;color:var(--text)}
+.bars td:last-child{width:34px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bars td:nth-child(2){padding-right:12px}
+.dist-bar{display:block;min-width:4px;height:10px;margin-top:5px;border-radius:3px;background:#4f76a8}
+.fine-print{font-size:11.5px;color:var(--sub)}
+
+/* Grading key */
+.grading-key table{table-layout:fixed;font-size:12.5px}
+.grading-key th,.grading-key td{padding:6px 2px;text-align:center}
+.grading-key thead th:first-child,.grading-key tbody th{width:64px;padding-left:10px;text-align:left}
+.grading-key tbody th{font-weight:700;color:var(--navy)}
+.grading-key td{font-weight:600}
+.grading-key p{font-size:11.5px;margin-top:10px}
+
+/* Optional analysis sections */
+.verdict{color:var(--text);font-size:14px}
+.verdict strong{color:var(--navy)}
+.verdict-out-of-reach{color:var(--bad)}
+.verdict-met,.verdict-secured,.verdict-pass-is-enough{color:var(--good)}
+.centre-tail td:nth-child(n+3),.centre-tail th:nth-child(n+3){text-align:center}
+.plan h3{margin-top:16px}
+
+/* Semesters */
+.term-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;padding:9px 14px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--navy);border-radius:6px}
+.term-head h2{margin:0;padding:0;border:0;font-size:15px;letter-spacing:.04em}
+.term-head span{font-size:12px;color:var(--sub)}
+.term-head strong{color:var(--navy);font-size:13px}
+table.courses{table-layout:fixed}
+.courses th:nth-child(1){width:13%}.courses th:nth-child(2){width:43%}.courses th:nth-child(3){width:26%}.courses th:nth-child(4){width:8%}.courses th:nth-child(5){width:10%}
+.courses th:nth-child(n+4),.courses td:nth-child(n+4){text-align:center}
+.courses td:first-child{white-space:nowrap;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.courses td:nth-child(2){color:var(--text)}
+.courses td:nth-child(5){font-weight:700;color:var(--text)}
+.courses .type{font-size:12.5px;color:var(--sub)}
+.courses tr.dim td{color:var(--faint)}
+.courses tr.dim td:first-child{color:var(--faint)}
+.term-gpa{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:6px 24px;margin:10px 0 0;font-size:13px;color:var(--sub)}
+.term-gpa strong{margin-left:4px;font-size:15px;color:var(--navy)}
+.est-grade,.est-tag,.est-figure strong{color:var(--est)}
+.est-tag{font-size:10px;font-weight:600}
+.muted-note{font-size:11.5px;font-weight:400;color:var(--faint)}
+.entered-tag{font-size:10px;font-weight:600;color:var(--good)}
+.fb-note{display:table;margin-top:4px;padding:1px 7px;border-radius:10px;font-size:10.5px;font-weight:600;background:#eef1f5;color:var(--sub)}
+.fb-open{background:#fff3dc;color:#8a5300}
+.fb-upcoming{background:var(--est-tint);color:var(--est)}
+.fb-submitted{background:#ecf7f0;color:var(--good)}
+.fb-closed{background:#f1f3f6;color:var(--faint)}
+.grade-input{max-width:100%;padding:2px 4px;border:1px dashed #9db3cf;border-radius:5px;background:#f7f9fc;color:var(--faint);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.grade-input:hover{border-color:var(--navy);color:var(--text)}
+.grade-input:focus{outline:2px solid #9db7d8;outline-offset:0}
+.grade-input.is-entered{border:1px solid var(--good);background:#ecf7f0;color:var(--good);font-weight:700}
+.print-only{display:none}
+
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule-2);font-size:11px;color:var(--sub)}
+@media (max-width:700px){main{margin:12px;padding:22px 18px}.facts{grid-template-columns:1fr 1fr}table.courses{table-layout:auto}.split{grid-template-columns:1fr}}
+@page{size:A4;margin:13mm}
+@media print{
+  body{background:#fff;font-size:9.5pt;line-height:1.35}
+  main{max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  main > section{margin-top:16px}
+  h1{font-size:17pt}
+  h2{font-size:9.5pt;break-after:avoid}
+  th,td{padding:3px 6px}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+  .cover,footer,.summary,.grading-key,.plan,.conversion,.term-head{break-inside:avoid}
+  .tile strong{font-size:16pt}.tile-lead strong,.tile-est strong{font-size:19pt}
+  .fine-print,.grading-key p,.muted-note,footer{font-size:7.5pt}
+  .grading-key table,table.compact{font-size:8pt}
+  .term-gpa{font-size:9pt}
+  .term-head{padding:4px 8px;break-after:avoid}.term-head h2{font-size:10.5pt}
+  .chart,.split{break-inside:avoid}
+  .screen-only{display:none!important}.print-only{display:inline!important}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style></head><body><main>
+<header class="cover">
+  <div><h1>Academic summary</h1><p class="lede">Indian Institute of Technology Hyderabad · read from Pulse Course Info</p></div>
+  <span class="stamp">Unofficial</span>
+  <dl class="facts">
+    <div><dt>Student</dt><dd><!--slot:studentName--></dd></div>
+    <div><dt>Roll number</dt><dd><!--slot:rollNo--></dd></div>
+    <div><dt>Courses</dt><dd><!--slot:courseCount--></dd></div>
+  </dl>
+</header>
+<!--slot:summary--><!--slot:gradingKey--><!--slot:extras--><!--slot:terms-->
+<footer>Generated <!--slot:capturedAt--> with Grade Compass. SGPA and CGPA are calculated from the grades shown on Pulse plus any marked "entered" (grades you know but Pulse hides); grades marked "est." are your estimates and only appear in the "with your estimates" figures. Not an official document — the grade card and transcript take precedence.</footer>
+</main></body></html>

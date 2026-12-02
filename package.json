@@ -1,0 +1,10 @@
+{
+  "name": "grade-compass",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Development scripts for the Grade Compass browser extension (not needed to run the extension).",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

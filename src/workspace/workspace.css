@@ -1,0 +1,93 @@
+/* Workspace chrome. The report itself is styled by src/report/report.html
+   (its styles are also loaded here, so tool pages share the same look). */
+:root{--text:#111827;--sub:#4b5563;--faint:#6b7280;--rule:#e5e9f0;--rule-2:#cbd3de;--panel:#f6f8fb;--head:#e8eef6;--navy:#1f3a5f;--navy-2:#2a4a75;--est:#2f63a3;--est-tint:#e9f1fb;--good:#17703f;--bad:#b3261e}
+
+/* Top bar stays visible while scrolling. */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid var(--rule-2);box-shadow:0 2px 8px rgba(15,23,42,.08);backdrop-filter:saturate(1.4) blur(6px);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:9px 24px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{border-radius:6px;flex-shrink:0}
+.brand strong{display:block;font-size:14px;color:var(--navy);white-space:nowrap}
+.brand span{display:block;max-width:240px;overflow:hidden;font-size:11.5px;color:var(--sub);white-space:nowrap;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;margin:0 auto;padding:4px;border:1px solid var(--rule);border-radius:10px;background:#eef2f7}
+.tabs button{padding:7px 14px;border:0;border-radius:7px;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tabs button:hover{color:var(--text);background:rgba(255,255,255,.6)}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.tabs .badge{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--est);color:#fff;font-size:10.5px;line-height:18px;text-align:center}
+.tabs .badge[hidden]{display:none}
+.actions{display:flex;gap:8px}
+
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.primary,.secondary{padding:8px 14px;border-radius:7px;font-size:13px;font-weight:600}
+.primary{border:1px solid var(--navy);background:var(--navy);color:#fff}
+.primary:hover:not(:disabled){background:var(--navy-2)}
+.secondary{border:1px solid var(--rule-2);background:#fff;color:var(--navy)}
+.secondary:hover:not(:disabled){background:var(--panel);border-color:var(--navy)}
+
+.loading{max-width:880px;margin:24px auto;padding:0 20px;font:13px system-ui,sans-serif;color:var(--sub)}
+
+/* Tool pages share the report's width so switching tabs doesn't jump. */
+.sheet{max-width:880px;margin:24px auto 48px;padding:36px 44px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06);font:13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.sheet[hidden],.report-panel[hidden]{display:none}
+.sheet h1{margin:0 0 6px;font-size:21px;color:var(--navy);letter-spacing:-.01em}
+.sheet .lead{max-width:700px;margin:0 0 20px;color:var(--sub)}
+.sheet h3{margin:18px 0 8px;font-size:13px}
+.sheet p{color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.row label{font-size:13px;color:var(--text)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:10px}
+.fields label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.sheet input[type=number],.sheet select{min-width:0;padding:8px 10px;border:1px solid var(--rule-2);border-radius:7px;background:#fff;color:var(--text);font:inherit;font-size:13.5px}
+.sheet input[type=number]:focus,.sheet select:focus{outline:2px solid #9db7d8;outline-offset:0;border-color:var(--navy)}
+.check{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:var(--text)}
+.sheet input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--navy)}
+
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.stats:empty{display:none}
+.stat{flex:1 1 160px;padding:12px 16px;border:1px solid var(--rule-2);border-radius:10px;background:#fff}
+.stat span{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.stat strong{display:block;margin:3px 0 1px;font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:11.5px;color:var(--sub)}
+.stat.est{background:var(--est-tint);border-color:#b9cfea}.stat.est strong{color:var(--est)}
+.stat.up strong{color:var(--good)}.stat.down strong{color:var(--bad)}
+.stat.warn{background:#fff8e6;border-color:#e2bd5f}
+
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}
+.sheet th,.sheet td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+.sheet thead th{background:var(--head);color:var(--navy);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--navy)}
+.sheet .num{text-align:center}
+.sheet .muted{color:var(--sub)}
+table.course-list{table-layout:fixed}
+.course-list th:first-child{width:11%}.course-list th:nth-child(3){width:21%}.course-list th.num{width:11%}
+.course-list td:first-child{font-weight:600;color:var(--navy)}
+.course-list td:nth-child(2){overflow-wrap:anywhere}
+.course-list tr:hover td{background:#f1f5fa}
+.course-list tr.changed td{background:#fff4e0}
+.course-list select{padding:5px 8px;font-size:13px}
+.group-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;padding:7px 12px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--navy);border-radius:6px}
+.group-head h3{margin:0;font-size:14px;color:var(--navy)}
+.group-head span{font-size:12px;color:var(--sub)}
+.empty{padding:18px;border:1px dashed var(--rule-2);border-radius:8px;text-align:center;color:var(--sub)}
+
+.output{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule-2)}
+.output .verdict{font-size:14.5px}
+.output .fine-print{font-size:12px}
+.output .compact td:nth-child(2),.output .compact th:nth-child(2){white-space:nowrap}
+
+/* Note above the report about entering grades Pulse hides. */
+.enter-note{max-width:880px;margin:20px auto 0;padding:12px 16px;border:1px solid #b9cfea;border-left:4px solid var(--est);border-radius:8px;background:var(--est-tint);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.enter-note p{margin:0;color:var(--text)}
+#hidden-count{color:var(--sub)}
+.feedback-open{margin-top:8px!important;padding:7px 10px;border:1px solid #e9c46a;border-radius:6px;background:#fff8e6;color:#5c4100!important}
+.feedback-open a{color:var(--navy);font-weight:600;white-space:nowrap}
+.enter-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:8px;font-size:12.5px;color:var(--sub)}
+.enter-actions:empty{display:none}
+.enter-note .check{margin:0}
+.enter-note input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--navy)}
+.secondary.small{padding:4px 10px;font-size:12px}
+.report-panel main{margin-top:16px}
+
+@media (max-width:900px){.topbar-inner{flex-wrap:wrap}.tabs{order:3;width:100%;margin:0;overflow-x:auto}.sheet{margin:12px;padding:22px 18px}.fields{grid-template-columns:1fr}}
+/* Printing always prints the report, whichever tab is open. */
+@media print{.topbar,.loading,.sheet,.enter-note{display:none!important}.report-panel{display:block!important}}
