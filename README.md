@@ -13,6 +13,6 @@ A browser extension that turns your IITH Pulse grades into a clean report with S
 
 1. Open **Course Info** on [Pulse](https://pulse.iith.ac.in/course-info), switch to **List** view and expand every semester.
 2. Click the extension icon → **Get grades**.
-3. Click **Open report**, then **Print / PDF** to save it.
+3. Click **Open report**, then **Print / Save as PDF** to save it.
 
 Everything runs in your browser. This is an unofficial report.

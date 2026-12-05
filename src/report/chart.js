@@ -7,13 +7,13 @@ export function trendChart(history, useEstimates) {
     .filter(p => p.sgpa.value !== null);
   if (points.length < 2) return '';
 
-  const W = 640, H = 150, padL = 26, padR = 8, padT = 10, padB = 24;
+  const W = 540, H = 250, padL = 26, padR = 8, padT = 12, padB = 26;
   const lowest = Math.min(...points.flatMap(p => [Number(p.sgpa.value), Number(p.cgpa.value)]));
   const floor = Math.max(0, Math.min(4, Math.floor(lowest - 0.5)));
   const y = v => padT + (10 - v) / (10 - floor) * (H - padT - padB);
   const slot = (W - padL - padR) / points.length;
   const x = i => padL + slot * (i + 0.5);
-  const barW = Math.min(40, slot * 0.45);
+  const barW = Math.min(56, slot * 0.45);
 
   const grid = [];
   for (let v = floor; v <= 10; v += 2) {

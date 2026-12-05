@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {bestConversions, conversionResult} from '../src/core/conversion.js';
-import {cgpaOf, failedElectivesWithoutRetake, gpaOf, termHistory, withEnteredGrades, withEstimates} from '../src/core/gpa.js';
+import {backlogInfo} from '../src/core/backlogs.js';
+import {cgpaOf, failedElectivesWithoutRetake, gpaOf, markBacklogs, termHistory, withEnteredGrades, withEstimates} from '../src/core/gpa.js';
 import {chronological, fmt2, isUngraded, termRank} from '../src/core/grading.js';
 import {averageInWords, planForTarget} from '../src/core/planner.js';
 import {renderReport} from '../src/report/render.js';
@@ -34,9 +35,70 @@ test('SGPA: F counts as 0, Additional is skipped', () => {
   assert.equal(gpaOf(t1.courses).additional, 2);
 });
 
-test('SGPA: P counts as 2 points with its credits', () => {
-  // (3*9 + 3*6 + 1*2 + 2*0) / 9 = 5.22
+test('SGPA: P counts as 2 points with its credits; a backlog retake is left out', () => {
+  // Unmarked: (3*9 + 3*6 + 1*2 + 2*0) / 9 = 5.22
   assert.equal(gpaOf(t2.courses).value, '5.22');
+  // XA1020 was failed in the previous term, so its retake is a backlog: (18 + 2 + 0) / 6 = 3.33
+  const marked = markBacklogs(sampleTerms)[1].courses;
+  assert.equal(gpaOf(marked).value, '3.33');
+  assert.equal(gpaOf(marked).backlog, 1);
+});
+
+// Fictional semester records covering backlogs, retakes, and Additional courses.
+const g = (code, credits, type, grade) => ({code, name: code, credits: String(credits), type, grade});
+const sampleA = [
+  {term: 'JAN-JUN 2030', courses: [g('XD1010', 2, 'Departmental Core Theory', 'F'), g('XD1020', 1, 'Departmental Core Theory', 'F'), g('XD1030', 0, 'Additional', null)]},
+  {term: 'JAN-JUN 2031', courses: [
+    g('XD2010', 3, 'Departmental Core Theory', 'C'), g('XD1010', 2, 'Departmental Core Theory', 'C-'),
+    g('XD2020', 3, 'Departmental Core Theory', 'C'), g('XD2030', 3, 'Departmental Core Theory', 'F'),
+    g('XD1020', 1, 'Departmental Core Theory', 'B'), g('XD2040', 1, 'Basic Sciences', 'D'),
+    g('XD2050', 1, 'Basic Sciences', 'C'), g('XD2060', 3, 'Departmental Core Theory', 'F')
+  ]}
+];
+const sampleB = [{term: 'JAN-JUN 2031', courses: [
+  g('XE1010', 2, 'Basic Engineering Skills', 'A+'), g('XE1020', 3, 'Departmental Core Theory', 'A-'),
+  g('XE1030', 3, 'Departmental Core Theory', 'A-'), g('XE1040', 3, 'Departmental Core Theory', 'C-'),
+  g('XE1050', 3, 'Departmental Core Theory', 'C'), g('XE1060', 2, 'Basic Sciences', 'A'),
+  g('XE1070', 2, 'Basic Sciences', 'A-'), g('XE1080', 1, 'Liberal Arts Elective', 'B-'),
+  g('XE1090', 1, 'Basic Sciences', 'P'), g('XE1100', 1, 'Basic Sciences', 'C-'), g('XE1110', 3, 'Additional', 'D')
+]}];
+
+test('SGPA = credit points / credits registered, without backlogs or Additional', () => {
+  const a = termHistory(sampleA).at(-1).sgpa;
+  assert.equal(a.value, '3.29');      // 46 / 14
+  assert.equal(a.credits, 14);
+  assert.equal(a.backlog, 2);
+  const b = termHistory(sampleB).at(-1).sgpa;
+  assert.equal(b.value, '7.57');      // 159 / 21
+  assert.equal(b.credits, 21);
+});
+
+test('CGPA keeps the attempt that cleared a backlog, even if a later attempt failed', () => {
+  const terms = [
+    {term: 'JUL-NOV 2030', courses: [g('XB1', 3, 'Core', 'F'), g('XB2', 3, 'Core', 'A')]},
+    {term: 'JUL-NOV 2031', courses: [g('XB1', 3, 'Core', 'C')]},
+    {term: 'JUL-NOV 2032', courses: [g('XB1', 3, 'Core', 'F')]}
+  ];
+  // XB1 C 18 + XB2 A 30 = 48 / 6 = 8.00
+  assert.equal(cgpaOf(chronological(terms)).gpa.value, '8.00');
+});
+
+test('active backlogs: cleared ones drop out; next chance is the next semester of the same kind', () => {
+  const {active, attempts} = backlogInfo(sampleA);
+  assert.deepEqual(active.map(b => b.code).sort(), ['XD2030', 'XD2060']);
+  assert.equal(active[0].nextChance, 'Jan 2032 (even semester)');
+  assert.deepEqual(attempts.get('JAN-JUN 2031|XD1010'), {role: 'retake', cleared: true, failedAgain: false, pending: false});
+  assert.equal(attempts.get('JAN-JUN 2030|XD1010').clearedIn, 'JAN-JUN 2031');
+  // An odd-semester F with a later even semester on record: next chance is the following July.
+  const odd = backlogInfo([
+    {term: 'JUL-NOV 2030', courses: [g('XC1', 3, 'Core', 'FR'), g('XC2', 3, 'Core', 'FS')]},
+    {term: 'JAN-JUN 2031', courses: [g('XC3', 3, 'Core', 'A')]}
+  ]).active;
+  assert.equal(odd[0].nextChance, 'Jul 2031 (odd semester)');
+  assert.equal(odd[1].supplementary, false);     // the break after JUL-NOV 2030 has passed
+  // A retake with no grade yet is shown as pending, not with a next chance.
+  const pending = backlogInfo([...sampleA, {term: 'JUL-NOV 2031', courses: [g('XD2030', 3, 'Core', null)]}]).active;
+  assert.equal(pending.find(b => b.code === 'XD2030').pendingIn, 'JUL-NOV 2031');
 });
 
 test('CGPA: a cleared backlog replaces the F and counts once', () => {
@@ -49,7 +111,7 @@ test('CGPA: a cleared backlog replaces the F and counts once', () => {
 
 test('history keeps the old SGPA after a backlog is cleared', () => {
   const h = termHistory(sampleTerms);
-  assert.deepEqual(h.map(x => x.sgpa.value), ['5.50', '5.22', null]);
+  assert.deepEqual(h.map(x => x.sgpa.value), ['5.50', '3.33', null]);
   assert.deepEqual(h.map(x => x.cgpa.value), ['5.50', '6.50', '6.50']);
 });
 
@@ -93,6 +155,7 @@ test('report renders every slot', () => {
   assert.ok(!html.includes('<!--slot:'));
   assert.ok(html.includes('Test Student'));
   assert.ok(html.includes('CGPA with your estimates'));
+  assert.ok(html.indexOf('class="summary"') < html.indexOf('class="term"'));
   assert.ok(html.indexOf('class="summary"') < html.indexOf('class="grading-key"'));
   assert.ok(html.indexOf('class="grading-key"') < html.indexOf('class="term"'));
 });
@@ -154,4 +217,14 @@ test('report shows grade pickers only for hidden grades, plus feedback notes', (
   assert.ok(!exported.includes('class="grade-input'));
   assert.ok(!exported.includes('class="fb-note'));
   assert.ok(exported.includes('entered-tag'));
+});
+
+test('report: page footer is a safe CSS string; only the latest semester starts open', () => {
+  const template = readFileSync(new URL('../src/report/report.html', import.meta.url), 'utf8');
+  const html = renderReport({...sampleRecord, profile: {name: 'A "B" </style>', rollNo: 'R1'}}, template);
+  assert.ok(html.includes('content:"A \\"B\\"  /style  · R1"'));
+  const open = [...html.matchAll(/class="term-open" data-term="([^"]+)"( checked)?/g)].map(m => [m[1], Boolean(m[2])]);
+  assert.deepEqual(open, [['JUL-NOV 2030', false], ['JAN-JUN 2031', false], ['JUL-NOV 2031', true]]);
+  const kept = renderReport({...sampleRecord, openTerms: ['JUL-NOV 2030']}, template);
+  assert.ok(kept.includes('data-term="JUL-NOV 2030" checked'));
 });

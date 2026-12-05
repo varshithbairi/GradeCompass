@@ -25,10 +25,10 @@ button:disabled{opacity:.45;cursor:default}
 .secondary{border:1px solid var(--rule-2);background:#fff;color:var(--navy)}
 .secondary:hover:not(:disabled){background:var(--panel);border-color:var(--navy)}
 
-.loading{max-width:880px;margin:24px auto;padding:0 20px;font:13px system-ui,sans-serif;color:var(--sub)}
+.loading{max-width:1080px;margin:24px auto;padding:0 20px;font:13px system-ui,sans-serif;color:var(--sub)}
 
 /* Tool pages share the report's width so switching tabs doesn't jump. */
-.sheet{max-width:880px;margin:24px auto 48px;padding:36px 44px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06);font:13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.sheet{max-width:1080px;margin:24px auto 48px;padding:36px 44px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06);font:13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .sheet[hidden],.report-panel[hidden]{display:none}
 .sheet h1{margin:0 0 6px;font-size:21px;color:var(--navy);letter-spacing:-.01em}
 .sheet .lead{max-width:700px;margin:0 0 20px;color:var(--sub)}
@@ -76,7 +76,7 @@ table.course-list{table-layout:fixed}
 .output .compact td:nth-child(2),.output .compact th:nth-child(2){white-space:nowrap}
 
 /* Note above the report about entering grades Pulse hides. */
-.enter-note{max-width:880px;margin:20px auto 0;padding:12px 16px;border:1px solid #b9cfea;border-left:4px solid var(--est);border-radius:8px;background:var(--est-tint);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.enter-note{max-width:1080px;margin:20px auto 0;padding:12px 16px;border:1px solid #b9cfea;border-left:4px solid var(--est);border-radius:8px;background:var(--est-tint);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .enter-note p{margin:0;color:var(--text)}
 #hidden-count{color:var(--sub)}
 .feedback-open{margin-top:8px!important;padding:7px 10px;border:1px solid #e9c46a;border-radius:6px;background:#fff8e6;color:#5c4100!important}

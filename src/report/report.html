@@ -4,8 +4,13 @@
 :root{--text:#111827;--sub:#4b5563;--faint:#6b7280;--rule:#e5e9f0;--rule-2:#cbd3de;--panel:#f6f8fb;--head:#e8eef6;--navy:#1f3a5f;--navy-tint:#c3d3e8;--est:#2f63a3;--est-tint:#e9f1fb;--orange:#d9601c;--good:#17703f;--bad:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;background:#e9edf2;color:var(--text);font:13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:880px;margin:24px auto 48px;padding:44px 48px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06)}
-main > section{margin-top:34px}
+main{max-width:1080px;margin:24px auto 48px;padding:40px 48px;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+main > section{margin-top:34px;scroll-margin-top:76px}
+
+/* Section links (screen only) */
+.jump{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.jump a{padding:4px 11px;border:1px solid var(--rule-2);border-radius:14px;background:#fff;color:var(--navy);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.jump a:hover{background:var(--head);border-color:var(--navy)}
 h1{margin:0;font-size:24px;line-height:1.2;color:var(--navy);letter-spacing:-.01em}
 h2{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.07em}
 main > section > h2{padding-bottom:7px;border-bottom:1px solid var(--rule-2)}
@@ -36,16 +41,20 @@ tbody tr:nth-child(even) td{background:#fafbfd}
 .tile-lead strong{font-size:32px;color:#fff}
 .tile-est{background:var(--est-tint);border-color:#b9cfea}
 .tile-est strong{font-size:32px;color:var(--est)}
-.chart{margin:22px 0 0;padding:14px 16px 8px;border:1px solid var(--rule);border-radius:10px}
+.chart{grid-area:chart;margin:0;padding:14px 16px 8px;border:1px solid var(--rule);border-radius:10px}
 .chart figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-size:11.5px;color:var(--sub)}
 .chart figcaption strong{font-size:13px;color:var(--text)}
 .chart svg{display:block;width:100%;height:auto}
-.ch-grid{stroke:#e5e9f0;stroke-width:1}.ch-axis{font-size:9.5px;fill:#4b5563}.ch-value{font-size:9.5px;font-weight:700;fill:#111827}
+.ch-grid{stroke:#e5e9f0;stroke-width:1}.ch-axis{font-size:10.5px;fill:#4b5563}.ch-value{font-size:11px;font-weight:700;fill:#111827}
 .ch-bar{fill:var(--navy-tint)}.ch-bar-est{fill:var(--est-tint);stroke:#7fa3cf;stroke-dasharray:3 2}
 .ch-line{fill:none;stroke:var(--navy);stroke-width:2.2}.ch-dot{fill:#fff;stroke:var(--navy);stroke-width:2.2}
 .lg{display:inline-block;width:10px;height:10px;margin:0 5px 0 14px;border-radius:2px;vertical-align:-1px}
 .lg-bar{background:var(--navy-tint)}.lg-line{height:2.5px;vertical-align:3px;background:var(--navy)}.lg-est{background:var(--est-tint);outline:1px dashed #7fa3cf}
-.split{display:grid;grid-template-columns:3fr 2fr;gap:28px;margin-top:24px}
+/* Trend chart with the grade distribution beside it; stacked on narrow screens. */
+.sum-grid{display:grid;grid-template-columns:1.75fr 1fr;grid-template-areas:"chart dist";gap:24px 28px;margin-top:22px;align-items:start}
+.sum-dist{grid-area:dist}
+.sum-grid:not(:has(.chart)){grid-template-columns:minmax(0,520px);grid-template-areas:"dist"}
+@media screen and (max-width:900px){.sum-grid{grid-template-columns:1fr;grid-template-areas:"chart" "dist"}}
 table.compact th,table.compact td{padding:6px 10px}
 .numeric-right td:nth-child(n+2),.numeric-right th:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .numeric-right small{color:var(--faint)}
@@ -54,7 +63,16 @@ table.compact th,table.compact td{padding:6px 10px}
 .bars th{width:44px;font-weight:700;color:var(--text)}
 .bars td:last-child{width:34px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .bars td:nth-child(2){padding-right:12px}
-.dist-bar{display:block;min-width:4px;height:10px;margin-top:5px;border-radius:3px;background:#4f76a8}
+.dist-bar{display:flex;gap:1px;min-width:4px;height:10px;margin-top:5px;border-radius:3px;overflow:hidden}
+.dist-seg{display:block;min-width:2px;background:#4f76a8}
+.dist-seg.dist-add{background:#e0a458}
+.dist-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dist-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.dist-toggle input{margin:0}
+.dist-legend{font-size:11px;color:var(--faint)}
+.dist-legend .lg:first-child{margin-left:0}
+.lg-reg{background:#4f76a8}.lg-add{background:#e0a458}
+.dist:has(.dist-toggle input:checked) .dist-without,.dist:has(.dist-toggle input:not(:checked)) .dist-with{display:none}
 .fine-print{font-size:11.5px;color:var(--sub)}
 
 /* Grading key */
@@ -74,8 +92,15 @@ table.compact th,table.compact td{padding:6px 10px}
 .plan h3{margin-top:16px}
 
 /* Semesters */
-.term-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;padding:9px 14px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--navy);border-radius:6px}
+.term + .term{margin-top:14px}
+.term-head{position:relative;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px;padding:9px 14px;background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--navy);border-radius:6px;cursor:pointer;user-select:none}
+.term-head:hover{background:var(--head)}
+.term-head:has(.term-open:focus-visible){outline:2px solid #9db7d8;outline-offset:1px}
 .term-head h2{margin:0;padding:0;border:0;font-size:15px;letter-spacing:.04em}
+.term-open{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.chev{display:inline-block;width:7px;height:7px;margin:0 12px 0 2px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(-45deg);transition:transform .15s;vertical-align:2px}
+.term-head:has(.term-open:checked) .chev{transform:rotate(45deg);vertical-align:4px}
+@media screen{.term:has(.term-open:not(:checked)) .term-head{margin-bottom:0}.term:has(.term-open:not(:checked)) .term-body{display:none}}
 .term-head span{font-size:12px;color:var(--sub)}
 .term-head strong{color:var(--navy);font-size:13px}
 table.courses{table-layout:fixed}
@@ -87,6 +112,19 @@ table.courses{table-layout:fixed}
 .courses .type{font-size:12.5px;color:var(--sub)}
 .courses tr.dim td{color:var(--faint)}
 .courses tr.dim td:first-child{color:var(--faint)}
+.term-head .cr{padding:1px 6px;border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.cr-reg{background:#e3ecf8;color:#24507f}.cr-add{background:#fdebd8;color:#9a4f12}.cr-bl{background:#dcf2e4;color:#17703f}
+.courses tr.backlog td{background:#f1faf4}
+.courses tr.backlog td:first-child{color:var(--good)}
+.courses tr.backlog-open td{background:#fdf6f5}
+.courses tr.backlog-open td:first-child{color:var(--bad)}
+.bl-tag{display:table;margin-top:4px;padding:1px 7px;border-radius:10px;font-size:10.5px;font-weight:600}
+.bl-cleared{background:#dcf2e4;color:var(--good)}
+.bl-done{background:#eef1f5;color:var(--sub)}
+.bl-active{background:#fde8e6;color:var(--bad)}
+.bl-pending{background:var(--est-tint);color:var(--est)}
+.backlogs h2 small{margin-left:6px;text-transform:none;letter-spacing:0}
+.backlogs td:nth-child(2){text-align:center}
 .term-gpa{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:6px 24px;margin:10px 0 0;font-size:13px;color:var(--sub)}
 .term-gpa strong{margin-left:4px;font-size:15px;color:var(--navy)}
 .est-grade,.est-tag,.est-figure strong{color:var(--est)}
@@ -105,24 +143,57 @@ table.courses{table-layout:fixed}
 .print-only{display:none}
 
 footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule-2);font-size:11px;color:var(--sub)}
-@media (max-width:700px){main{margin:12px;padding:22px 18px}.facts{grid-template-columns:1fr 1fr}table.courses{table-layout:auto}.split{grid-template-columns:1fr}}
-@page{size:A4;margin:13mm}
+@media (max-width:700px){main{margin:12px;padding:22px 18px}.facts{grid-template-columns:1fr 1fr}table.courses{table-layout:auto}}
+
+/* ---------------------------------------------------------------- print / Save as PDF
+   A plain document: no tints or pills, everything readable in black and white,
+   every semester expanded, name and page number at the foot of each page. */
+@page{
+  size:A4;margin:13mm 13mm 15mm;
+  @bottom-left{content:<!--slot:pageFooter-->;font:7.5pt system-ui,-apple-system,"Segoe UI",sans-serif;color:#6b7280}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:7.5pt system-ui,-apple-system,"Segoe UI",sans-serif;color:#6b7280}
+}
 @media print{
   body{background:#fff;font-size:9.5pt;line-height:1.35}
-  main{max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  main{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
   main > section{margin-top:16px}
+  .term + .term{margin-top:14px}
   h1{font-size:17pt}
   h2{font-size:9.5pt;break-after:avoid}
   th,td{padding:3px 6px}
   tr{break-inside:avoid}
   thead{display:table-header-group}
-  .cover,footer,.summary,.grading-key,.plan,.conversion,.term-head{break-inside:avoid}
-  .tile strong{font-size:16pt}.tile-lead strong,.tile-est strong{font-size:19pt}
+  thead th{background:none;color:var(--text);border-bottom:1.5px solid var(--text)}
+  tbody tr:nth-child(n) td{background:none}
+  .cover,footer,.summary,.backlogs,.grading-key,.plan,.conversion,.term{break-inside:avoid}
+  .cover .stamp{color:var(--text);border-color:var(--text)}
+
+  /* Summary */
+  .tile{padding:8px 12px;border-radius:6px}
+  .tile-lead{background:#fff;border:1.5px solid var(--navy)}
+  .tile-lead span,.tile-lead small{color:var(--faint)}
+  .tile strong{font-size:16pt}.tile-lead strong,.tile-est strong{font-size:19pt}.tile-lead strong{color:var(--navy)}
+  .tile-est{background:#fff}
+  .sum-grid{margin-top:12px;gap:12px 24px}
+  .chart{padding:0;border:0}
+  .numeric-right .total td{background:none;border-top:1.5px solid var(--text)}
+  .dist-seg.dist-add,.lg-add{background:repeating-linear-gradient(135deg,#e0a458 0 2px,#fff 2px 4px);outline:1px solid #c98a3d;outline-offset:-1px}
   .fine-print,.grading-key p,.muted-note,footer{font-size:7.5pt}
   .grading-key table,table.compact{font-size:8pt}
-  .term-gpa{font-size:9pt}
-  .term-head{padding:4px 8px;break-after:avoid}.term-head h2{font-size:10.5pt}
-  .chart,.split{break-inside:avoid}
+
+  /* Semesters: plain heading rule, no tints; tags become italic notes */
+  .term-head{display:flex;padding:0 0 3px;margin-bottom:4px;background:none;border:0;border-bottom:1.5px solid var(--navy);border-radius:0;cursor:auto;break-after:avoid}
+  .term-head h2{font-size:10.5pt}
+  table.courses,.courses .type{font-size:9pt}
+  .term-head .cr{padding:0;background:none;color:inherit}
+  .courses tr.backlog td,.courses tr.backlog-open td{background:none}
+  .courses tr.backlog td:first-child,.courses tr.backlog-open td:first-child{color:var(--navy)}
+  .courses tr.dim td{font-style:italic}
+  .bl-tag{display:block;margin-top:1px;padding:0;background:none;border-radius:0;color:var(--sub);font-size:7.5pt;font-weight:400;font-style:italic}
+  .bl-active{color:var(--text);font-weight:600}
+  .term-gpa{margin-top:4px;font-size:9pt}
+
+  .term-open,.jump{display:none}
   .screen-only{display:none!important}.print-only{display:inline!important}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
@@ -135,7 +206,8 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule-2);font-
     <div><dt>Roll number</dt><dd><!--slot:rollNo--></dd></div>
     <div><dt>Courses</dt><dd><!--slot:courseCount--></dd></div>
   </dl>
+  <!--slot:jump-->
 </header>
-<!--slot:summary--><!--slot:gradingKey--><!--slot:extras--><!--slot:terms-->
-<footer>Generated <!--slot:capturedAt--> with Grade Compass. SGPA and CGPA are calculated from the grades shown on Pulse plus any marked "entered" (grades you know but Pulse hides); grades marked "est." are your estimates and only appear in the "with your estimates" figures. Not an official document — the grade card and transcript take precedence.</footer>
+<!--slot:summary--><!--slot:gradingKey--><!--slot:backlogs--><!--slot:extras--><!--slot:terms-->
+<footer>Generated <!--slot:capturedAt--> by Grade Compass from Pulse. Unofficial: the grade card and transcript take precedence.</footer>
 </main></body></html>

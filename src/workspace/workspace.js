@@ -2,7 +2,7 @@
 import {feedbackByAttempt, feedbackLabel} from '../core/feedback.js';
 import {ENTERABLE_GRADES} from '../core/grading.js';
 import {esc} from '../report/html.js';
-import {TEMPLATE_PATH, normalizeRecord, renderReport} from '../report/render.js';
+import {TEMPLATE_PATH, normalizeRecord, pageFooterCss, renderReport} from '../report/render.js';
 import {downloadHtml, loadTemplate, takeRecord} from '../shared/handoff.js';
 import {rememberStore} from '../shared/remember.js';
 import {TOOLS} from './tools/index.js';
@@ -51,10 +51,15 @@ function drawEnteredNote() {
 // ---------------------------------------------------------------- report
 
 function reportHtml({forExport = false} = {}) {
+  // Keep what the student set on screen (open semesters, distribution toggle) across redraws and in the saved file.
+  const host = $('report-host');
+  const termBoxes = [...host.querySelectorAll('.term-open')];
   return renderReport({
     ...ctx.record,
     estimates: ctx.estimates,
     editableGrades: !forExport,
+    distIncludeAdditional: host.querySelector('.dist-toggle input')?.checked ?? true,
+    openTerms: termBoxes.length ? termBoxes.filter(box => box.checked).map(box => box.dataset.term) : undefined,
     extras: TOOLS.flatMap(t => t.reportExtras())
   }, template);
 }
@@ -117,7 +122,9 @@ function buildTabs() {
 try {
   base = normalizeRecord(await takeRecord(location.hash.slice(1)));
   template = await loadTemplate(TEMPLATE_PATH);
-  const style = new DOMParser().parseFromString(template, 'text/html').querySelector('style');
+  // The report's styles, with the printed page footer (name · roll number) filled in.
+  const styled = template.replace('<!--slot:pageFooter-->', pageFooterCss(base.profile));
+  const style = new DOMParser().parseFromString(styled, 'text/html').querySelector('style');
   if (style) document.head.prepend(document.importNode(style, true));
   $('who').textContent = [base.profile?.name, base.profile?.rollNo].filter(Boolean).join(' · ');
 

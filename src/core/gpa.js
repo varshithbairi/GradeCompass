@@ -5,14 +5,44 @@ import {
   gradePoints, isAdditional, isElective, isMinorOrHonors, isUngraded, normalizeGrade
 } from './grading.js';
 
+/** A grade that clears a course: any grade with points above 0, or S. */
+export function isClearing(grade) {
+  const g = normalizeGrade(grade);
+  return g === 'S' || (gradePoints(g) ?? 0) > 0;
+}
+
+/**
+ * Copy of the terms with every backlog attempt marked `backlog: true`: a later
+ * registration of a course code that was failed (F/FS/FR) in an earlier term.
+ * Pulse lists these with the course's usual type, so the earlier F is what identifies them.
+ * The grade card leaves backlog attempts out of that semester's credits registered and SGPA.
+ */
+export function markBacklogs(terms) {
+  const failed = new Set();
+  const marked = new Map();
+  for (const t of chronological(terms)) {
+    const failedHere = [];
+    marked.set(t, t.courses.map(c => {
+      if (isAdditional(c)) return c;
+      const code = courseCode(c);
+      if (FAILING.includes(normalizeGrade(c.grade))) failedHere.push(code);
+      return failed.has(code) ? {...c, backlog: true} : c;
+    }));
+    for (const code of failedHere) failed.add(code);
+  }
+  return terms.map(t => ({...t, courses: marked.get(t)}));
+}
+
 /**
  * Credit-weighted grade point average of a list of courses.
- * Additional courses are always skipped; Minor/Honors only when `cumulative`.
+ * Additional courses are always skipped; Minor/Honors only when `cumulative`;
+ * backlog attempts only when not `cumulative` (they count in CGPA, not in that semester's SGPA).
  */
 export function gpaOf(courses, {cumulative = false} = {}) {
-  const r = {points: 0, credits: 0, ungraded: 0, unreadable: 0, additional: 0, estimated: 0};
+  const r = {points: 0, credits: 0, ungraded: 0, unreadable: 0, additional: 0, backlog: 0, estimated: 0};
   for (const c of courses) {
     if (isAdditional(c)) { r.additional++; continue; }
+    if (!cumulative && c.backlog) { r.backlog++; continue; }
     if (cumulative && isMinorOrHonors(c)) continue;
     const g = normalizeGrade(c.grade);
     if (NOT_IN_GPA.includes(g)) continue;
@@ -58,8 +88,9 @@ export function withEstimates(terms, estimates = {}) {
 
 /**
  * CGPA across chronologically ordered terms (handbook §3.5.5):
- * each course code counts once, using its latest graded attempt, so a cleared
- * backlog replaces the earlier F. An ungraded retake leaves the earlier result.
+ * each course code counts once. A cleared backlog counts with its passing attempt and the
+ * earlier F drops out; a course that was never cleared counts its latest failing attempt.
+ * An ungraded retake leaves the earlier result.
  * `excluded` lists attempt ids to leave out (failed electives cleared by a substitute).
  */
 export function cgpaOf(orderedTerms, excluded = []) {
@@ -74,7 +105,10 @@ export function cgpaOf(orderedTerms, excluded = []) {
       if (skip.has(attemptId(t.term, c))) { excludedCount++; continue; }
       if (isUngraded(c.grade)) { ungraded.push(c); continue; }
       const code = courseCode(c);
-      if (latest.has(code)) repeated.add(String(c.code).trim());
+      const kept = latest.get(code);
+      if (kept) repeated.add(String(c.code).trim());
+      // Once cleared, a later non-clearing attempt does not undo it.
+      if (kept && isClearing(kept.grade) && !isClearing(c.grade)) continue;
       latest.set(code, c);
     }
   }
@@ -83,7 +117,7 @@ export function cgpaOf(orderedTerms, excluded = []) {
 
 /** SGPA of each term and CGPA after it, from published grades and with estimates. */
 export function termHistory(terms, estimates = {}, excluded = []) {
-  const actual = chronological(terms);
+  const actual = chronological(markBacklogs(terms));
   const estimated = withEstimates(actual, estimates);
   return actual.map((t, i) => ({
     term: t.term,
