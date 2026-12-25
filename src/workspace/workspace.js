@@ -15,6 +15,7 @@ const REPORT_TAB = {id: 'report', label: 'Report'};
 let template = '';
 let base = null;   // the record exactly as read from Pulse
 let ctx = null;
+let tools = [];     // the tools shown to this student (some apply only to certain programmes)
 
 // ---------------------------------------------------------------- entered grades
 // Grades the student already knows but Pulse hides (e.g. course feedback not given).
@@ -60,7 +61,7 @@ function reportHtml({forExport = false} = {}) {
     editableGrades: !forExport,
     distIncludeAdditional: host.querySelector('.dist-toggle input')?.checked ?? true,
     openTerms: termBoxes.length ? termBoxes.filter(box => box.checked).map(box => box.dataset.term) : undefined,
-    extras: TOOLS.flatMap(t => t.reportExtras())
+    extras: tools.flatMap(t => t.reportExtras())
   }, template);
 }
 
@@ -70,7 +71,7 @@ function drawReport() {
 }
 
 function drawBadges() {
-  for (const tool of TOOLS) {
+  for (const tool of tools) {
     const badge = tabs.querySelector(`[data-tab="${tool.id}"] .badge`);
     const text = tool.badge?.() || '';
     badge.textContent = text;
@@ -87,34 +88,65 @@ function showTab(id) {
 }
 
 function buildTabs() {
-  for (const item of [REPORT_TAB, ...TOOLS]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.role = 'tab';
-    button.dataset.tab = item.id;
-    button.append(item.label, Object.assign(document.createElement('span'), {className: 'badge', hidden: true}));
-    button.addEventListener('click', () => showTab(item.id));
-    tabs.append(button);
+  for (const item of [REPORT_TAB, ...tools]) addTab(item);
+}
 
-    const panel = document.createElement('div');
-    panel.id = `panel-${item.id}`;
-    panel.role = 'tabpanel';
-    panel.className = item === REPORT_TAB ? 'report-panel' : 'sheet';
-    if (item === REPORT_TAB) {
-      panel.innerHTML = `
-        <div class="enter-note">
-          <p><b>Grade hidden on Pulse?</b> Pulse doesn't show a course's grade until its feedback is submitted. If you learned the grade another way (e.g. from the professor), pick it in that course's <b>Grade</b> column; it then counts as your real grade (marked <em>entered</em>). <span id="hidden-count"></span></p>
-          <p class="feedback-open" id="feedback-open" hidden></p>
-          <div class="enter-actions">
-            <span id="entered-count"></span>
-            <label class="check"><input type="checkbox" id="remember-entered" checked> Remember in this browser</label>
-            <button type="button" id="clear-entered" class="secondary small" hidden>Clear entered grades</button>
-          </div>
+function addTab(item, before = null) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.role = 'tab';
+  button.dataset.tab = item.id;
+  button.append(item.label, Object.assign(document.createElement('span'), {className: 'badge', hidden: true}));
+  button.addEventListener('click', () => showTab(item.id));
+  tabs.insertBefore(button, before ? tabs.querySelector(`[data-tab="${before}"]`) : null);
+
+  const panel = document.createElement('div');
+  panel.id = `panel-${item.id}`;
+  panel.role = 'tabpanel';
+  panel.className = item === REPORT_TAB ? 'report-panel' : 'sheet';
+  if (item === REPORT_TAB) {
+    panel.innerHTML = `
+      <div class="enter-note">
+        <p><b>Grade hidden on Pulse?</b> Pulse doesn't show a course's grade until its feedback is submitted. If you learned the grade another way (e.g. from the professor), pick it in that course's <b>Grade</b> column; it then counts as your real grade (marked <em>entered</em>). <span id="hidden-count"></span></p>
+        <p class="feedback-open" id="feedback-open" hidden></p>
+        <div class="enter-actions">
+          <span id="entered-count"></span>
+          <label class="check"><input type="checkbox" id="remember-entered" checked> Remember in this browser</label>
+          <button type="button" id="clear-entered" class="secondary small" hidden>Clear entered grades</button>
         </div>
-        <div id="report-host"></div>`;
-    }
-    panels.append(panel);
+      </div>
+      <div id="report-host"></div>`;
   }
+  panels.insertBefore(panel, before ? $(`panel-${before}`) : null);
+}
+
+// A tool can take itself away (e.g. the ES tab for a student it doesn't apply to)
+// and offer a link in the top bar to bring it back.
+function hideTool(id) {
+  tools = tools.filter(t => t.id !== id);
+  tabs.querySelector(`[data-tab="${id}"]`)?.remove();
+  $(`panel-${id}`)?.remove();
+  showTab(REPORT_TAB.id);
+  drawRestoreLinks();
+  drawReport();
+}
+
+function drawRestoreLinks() {
+  const box = $('restore');
+  box.replaceChildren(...TOOLS.filter(t => !tools.includes(t)).map(tool => {
+    const link = tool.restoreLink?.(base);
+    if (!link) return null;
+    return Object.assign(document.createElement('button'), {type: 'button', className: 'linkish', textContent: link.label, onclick: () => {
+      link.run();
+      const next = TOOLS.slice(TOOLS.indexOf(tool) + 1).find(t => tools.includes(t));
+      tools = TOOLS.filter(t => t === tool || tools.includes(t));
+      addTab(tool, next?.id);
+      tool.mount($(`panel-${tool.id}`), ctx);
+      drawRestoreLinks();
+      ctx.changed();
+      showTab(tool.id);
+    }});
+  }).filter(Boolean));
 }
 
 // ---------------------------------------------------------------- start
@@ -128,19 +160,21 @@ try {
   if (style) document.head.prepend(document.importNode(style, true));
   $('who').textContent = [base.profile?.name, base.profile?.rollNo].filter(Boolean).join(' · ');
 
+  tools = TOOLS.filter(t => t.available?.(base) ?? true);
   ctx = {
     record: {...base},
     entered: {},
     estimates: {},
     changed() {             // data changed: every tool, badges and the report redraw
-      for (const tool of TOOLS) tool.refresh();
+      for (const tool of tools) tool.refresh();
       drawBadges();
       drawEnteredNote();
       drawReport();
     },
     reportChanged() {       // only what goes into the report changed
       drawReport();
-    }
+    },
+    hideTool
   };
 
   buildTabs();
@@ -152,7 +186,8 @@ try {
   ctx.entered = Object.fromEntries(Object.entries(saved).filter(([id, g]) => base.hiddenGrades.has(id) && ENTERABLE_GRADES.includes(g)));
   applyEntered();
 
-  for (const tool of TOOLS) tool.mount($(`panel-${tool.id}`), ctx);
+  for (const tool of tools) tool.mount($(`panel-${tool.id}`), ctx);
+  drawRestoreLinks();
   ctx.changed();
   showTab(REPORT_TAB.id);
 
