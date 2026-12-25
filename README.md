@@ -15,6 +15,5 @@ A browser extension that turns your IITH Pulse grades into a clean report with S
 2. Click the extension icon → **Get grades**.
 3. Click **Open report**, then **Print / Save as PDF** to save it.
 
-Engineering Science (ES) students also get an **ES buckets** tab: every departmental and free elective is sorted into the bucket of the department that offers it, so you can see how close you are to 7 credits in each of your four departments. Not on the ES specialization? Hide the tab from its footer.
 
-Everything runs in your browser. This is an unofficial report.
+Everything runs locally in your browser. This extension never collects or shares your private data. This is an unofficial report.
